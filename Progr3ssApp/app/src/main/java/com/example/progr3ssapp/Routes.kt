@@ -19,3 +19,6 @@ object Profile     // shows the logged-in user, so no arguments needed
 
 @Serializable
 object AddHabit
+
+@Serializable
+object CreateSchedule

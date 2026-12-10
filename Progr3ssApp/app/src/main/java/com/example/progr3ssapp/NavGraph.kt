@@ -100,7 +100,9 @@ fun AppNavGraph() {
 
             navigation<MainGraph>(startDestination = Home) {
                 composable<Home> {
-                    HomeScreen()
+                    HomeScreen(
+                        onCreateSchedule = { navController.navigate(CreateSchedule) }
+                    )
                 }
 
                 composable<Profile> {
@@ -122,9 +124,17 @@ fun AppNavGraph() {
                         onCancel = { navController.popBackStack() }
                     )
                 }
+
+                composable<CreateSchedule> {
+                    CreateScheduleScreen(
+                        onScheduleCreated = { navController.popBackStack() },
+                        onCancel = { navController.popBackStack() },
+                        onNewHabit = { navController.navigate(AddHabit) }
+                    )
+                }
             }
         }
     }
 }
 
-private data class BottomNavItem(val route: Any, val label: String)
+private data class BottomNavItem(val route: Any, val label: String)
