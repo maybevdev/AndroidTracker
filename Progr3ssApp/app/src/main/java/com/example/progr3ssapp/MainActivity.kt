@@ -16,6 +16,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.animation.doOnEnd
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
+import com.example.progr3ssapp.network.RetrofitClient
 import com.example.progr3ssapp.ui.theme.Progr3ssAppTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -37,6 +38,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
+        RetrofitClient.init(applicationContext) // lets every request carry the saved token
         requestLocalNetworkPermissionIfNeeded()
 
         var isLoading = true

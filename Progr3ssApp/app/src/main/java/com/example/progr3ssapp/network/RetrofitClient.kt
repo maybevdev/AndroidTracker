@@ -1,5 +1,7 @@
 package com.example.progr3ssapp.network
 
+import android.content.Context
+import com.example.progr3ssapp.utils.SessionManager
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -17,22 +19,33 @@ object RetrofitClient {
         explicitNulls = false
     }
 
-    private val okHttpClient = OkHttpClient.Builder()
-        .addInterceptor(
-            HttpLoggingInterceptor().apply {
-                level = HttpLoggingInterceptor.Level.BODY
-            }
-        )
-        .connectTimeout(5, TimeUnit.SECONDS)
-        .readTimeout(5, TimeUnit.SECONDS)
-        .build()
+    // Set once from MainActivity, so the interceptor can read the saved token
+    private lateinit var sessionManager: SessionManager
 
-    val authApi: AuthApi by lazy {
+    fun init(context: Context) {
+        sessionManager = SessionManager.getInstance(context)
+    }
+
+    private val okHttpClient by lazy {
+        OkHttpClient.Builder()
+            .addInterceptor(AuthInterceptor(sessionManager)) // 1. adds the token
+            .addInterceptor(
+                HttpLoggingInterceptor().apply {             // 2. logs the request, token included
+                    level = HttpLoggingInterceptor.Level.BODY
+                }
+            )
+            .connectTimeout(5, TimeUnit.SECONDS)
+            .readTimeout(5, TimeUnit.SECONDS)
+            .build()
+    }
+
+    private val retrofit by lazy {
         Retrofit.Builder()
             .baseUrl(BASE_URL)
             .client(okHttpClient)
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
             .build()
-            .create(AuthApi::class.java)
     }
+
+    val authApi: AuthApi by lazy { retrofit.create(AuthApi::class.java) }
 }
