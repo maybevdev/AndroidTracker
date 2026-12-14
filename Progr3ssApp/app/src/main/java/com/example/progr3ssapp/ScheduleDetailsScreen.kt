@@ -61,6 +61,7 @@ fun ScheduleDetailsScreen(
     scheduleId: Long,
     onBack: () -> Unit,
     onDeleted: () -> Unit,
+    onEdit: (Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ScheduleDetailsViewModel = viewModel()
 ) {
@@ -113,6 +114,13 @@ fun ScheduleDetailsScreen(
                         Text("⋮", fontSize = 22.sp)
                     }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        DropdownMenuItem(
+                            text = { Text("Edit schedule") },
+                            onClick = {
+                                menuOpen = false
+                                onEdit(schedule.id)
+                            }
+                        )
                         DropdownMenuItem(
                             text = { Text("Delete schedule", color = MaterialTheme.colorScheme.error) },
                             onClick = {

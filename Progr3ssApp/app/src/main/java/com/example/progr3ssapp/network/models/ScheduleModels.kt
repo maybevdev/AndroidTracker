@@ -73,7 +73,8 @@ data class UpdateScheduleRequest(
     val notes: String? = null,
     @SerialName("start_time") val startTime: String? = null,
     @SerialName("end_time") val endTime: String? = null,
-    @SerialName("duration_minutes") val durationMinutes: Int? = null
+    @SerialName("duration_minutes") val durationMinutes: Int? = null,
+    val participantIds: List<Long>? = null                     // partners' user ids
 )
 
 // POST /progress: log progress for one schedule

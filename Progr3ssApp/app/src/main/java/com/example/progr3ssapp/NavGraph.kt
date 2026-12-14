@@ -142,7 +142,17 @@ fun AppNavGraph() {
                     ScheduleDetailsScreen(
                         scheduleId = route.scheduleId,
                         onBack = { navController.popBackStack() },
-                        onDeleted = { navController.popBackStack() }
+                        onDeleted = { navController.popBackStack() },
+                        onEdit = { scheduleId -> navController.navigate(EditSchedule(scheduleId)) }
+                    )
+                }
+
+                composable<EditSchedule> { backStackEntry ->
+                    val route: EditSchedule = backStackEntry.toRoute()
+                    EditScheduleScreen(
+                        scheduleId = route.scheduleId,
+                        onSaved = { navController.popBackStack() },
+                        onCancel = { navController.popBackStack() }
                     )
                 }
             }

@@ -209,8 +209,9 @@ fun CreateScheduleScreen(
     }
 }
 
+// The helpers below are "internal" so Edit Schedule can reuse them
 @Composable
-private fun SectionTitle(text: String) {
+internal fun SectionTitle(text: String) {
     Text(text, style = MaterialTheme.typography.titleMedium)
     Spacer(Modifier.height(8.dp))
 }
@@ -277,7 +278,7 @@ private fun RepeatPicker(
 
 // A tappable tile that turns light blue when selected (same look as the category tiles)
 @Composable
-private fun SelectableTile(
+internal fun SelectableTile(
     selected: Boolean,
     onClick: () -> Unit,
     enabled: Boolean,
@@ -302,7 +303,7 @@ private fun SelectableTile(
 
 // Looks like a text field, but opens a date/time dialog when tapped
 @Composable
-private fun PickerField(
+internal fun PickerField(
     label: String,
     value: String,
     onClick: () -> Unit,
@@ -327,7 +328,7 @@ private fun PickerField(
 }
 
 // Android's built-in calendar dialog. Past days can't be picked.
-private fun showDatePicker(context: Context, current: LocalDate, onPicked: (LocalDate) -> Unit) {
+internal fun showDatePicker(context: Context, current: LocalDate, onPicked: (LocalDate) -> Unit) {
     val dialog = DatePickerDialog(
         context,
         { _, year, month, dayOfMonth ->
@@ -342,7 +343,7 @@ private fun showDatePicker(context: Context, current: LocalDate, onPicked: (Loca
 }
 
 // Android's built-in clock dialog, in 12h or 24h depending on the phone's setting
-private fun showTimePicker(context: Context, current: LocalTime, onPicked: (LocalTime) -> Unit) {
+internal fun showTimePicker(context: Context, current: LocalTime, onPicked: (LocalTime) -> Unit) {
     TimePickerDialog(
         context,
         { _, hourOfDay, minute -> onPicked(LocalTime.of(hourOfDay, minute)) },

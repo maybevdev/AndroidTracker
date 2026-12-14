@@ -73,6 +73,10 @@ class ScheduleRepository(
     suspend fun deleteSchedule(scheduleId: Long): Result<Unit> =
         apiCallNoBody("Could not delete the schedule") { api.deleteSchedule(scheduleId) }
 
+    // Edit Schedule: send only the fields that are set in the request
+    suspend fun updateSchedule(scheduleId: Long, request: UpdateScheduleRequest): Result<ScheduleDto> =
+        apiCall("Could not save the schedule") { api.updateSchedule(scheduleId, request) }
+
     // status: "Planned", "Completed" or "Skipped"
     suspend fun updateStatus(scheduleId: Long, status: String): Result<ScheduleDto> =
         apiCall("Could not update the schedule") {

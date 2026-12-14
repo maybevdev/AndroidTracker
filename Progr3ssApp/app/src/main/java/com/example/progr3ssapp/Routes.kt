@@ -25,3 +25,6 @@ object CreateSchedule
 
 @Serializable
 data class ScheduleDetails(val scheduleId: Long)   // which schedule to show
+
+@Serializable
+data class EditSchedule(val scheduleId: Long)
