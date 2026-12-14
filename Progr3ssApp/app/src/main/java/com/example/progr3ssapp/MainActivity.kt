@@ -13,15 +13,24 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.core.animation.doOnEnd
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
+import com.example.progr3ssapp.network.AuthRepository
+import com.example.progr3ssapp.network.RefreshResult
 import com.example.progr3ssapp.network.RetrofitClient
 import com.example.progr3ssapp.ui.theme.Progr3ssAppTheme
+import com.example.progr3ssapp.utils.SessionManager
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+
+    // Becomes true once the saved login has been checked; until then the splash stays up
+    private var sessionChecked by mutableStateOf(false)
 
     // Android 17+ silently blocks local network access unless this is granted
     private val requestLocalNetworkPermission =
@@ -41,12 +50,12 @@ class MainActivity : ComponentActivity() {
         RetrofitClient.init(applicationContext) // lets every request carry the saved token
         requestLocalNetworkPermissionIfNeeded()
 
-        var isLoading = true
+        // Keep the splash on screen while we check (and renew) the saved login
         lifecycleScope.launch {
-            delay(1500L)
-            isLoading = false
+            checkSession()
+            sessionChecked = true
         }
-        splashScreen.setKeepOnScreenCondition { isLoading }
+        splashScreen.setKeepOnScreenCondition { !sessionChecked }
 
         splashScreen.setOnExitAnimationListener { provider ->
             ObjectAnimator.ofFloat(provider.view, View.ALPHA, 1f, 0f).apply {
@@ -63,9 +72,35 @@ class MainActivity : ComponentActivity() {
         )
         setContent {
             Progr3ssAppTheme {
-                AppNavGraph()
+                // Only build the screens after the check, so the NavGraph knows
+                // whether to start on Home (still logged in) or on Login
+                if (sessionChecked) {
+                    AppNavGraph()
+                }
             }
         }
+    }
+
+    // Auto-login (spec, splash screen): if a login is saved, ask the backend for fresh tokens.
+    private suspend fun checkSession() {
+        val startedAt = System.currentTimeMillis()
+        val session = SessionManager.getInstance(applicationContext)
+        val refreshToken = session.refreshToken
+
+        if (session.isLoggedIn && !refreshToken.isNullOrEmpty()) {
+            when (val result = AuthRepository().refreshTokens(refreshToken)) {
+                is RefreshResult.Success ->
+                    session.saveTokens(result.tokens.accessToken, result.tokens.refreshToken)
+                RefreshResult.Rejected ->
+                    session.clear()   // login expired or logged out elsewhere: show Login
+                RefreshResult.Failed ->
+                    Unit              // backend not reachable: keep the saved login for now
+            }
+        }
+
+        // Show the splash for at least a moment, so it doesn't just flash
+        val elapsed = System.currentTimeMillis() - startedAt
+        if (elapsed < 800) delay(800 - elapsed)
     }
 
     private fun requestLocalNetworkPermissionIfNeeded() {
@@ -76,4 +111,4 @@ class MainActivity : ComponentActivity() {
             requestLocalNetworkPermission.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
         }
     }
-}
+}

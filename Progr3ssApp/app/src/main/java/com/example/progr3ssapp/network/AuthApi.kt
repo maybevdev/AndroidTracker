@@ -2,6 +2,7 @@ package com.example.progr3ssapp.network
 
 import com.example.progr3ssapp.network.models.LoginRequest
 import com.example.progr3ssapp.network.models.LoginResponse
+import com.example.progr3ssapp.network.models.TokensDto
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import retrofit2.Response
@@ -27,4 +28,8 @@ interface AuthApi {
     // Needs the access token: "Bearer <token>"
     @POST("auth/local/logout")
     suspend fun logout(@Header("Authorization") authorization: String): Response<Unit>
-}
+
+    // Needs the REFRESH token: "Bearer <refreshToken>". Returns a new pair of tokens.
+    @POST("auth/local/refresh")
+    suspend fun refresh(@Header("Authorization") authorization: String): Response<TokensDto>
+}
