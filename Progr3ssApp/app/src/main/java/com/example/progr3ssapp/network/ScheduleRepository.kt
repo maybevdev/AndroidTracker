@@ -3,6 +3,7 @@ package com.example.progr3ssapp.network
 import com.example.progr3ssapp.network.models.CreateCustomScheduleRequest
 import com.example.progr3ssapp.network.models.CreateRecurringScheduleRequest
 import com.example.progr3ssapp.network.models.ScheduleDto
+import com.example.progr3ssapp.network.models.UpdateScheduleRequest
 import java.time.Instant
 import java.time.LocalDate
 
@@ -60,4 +61,10 @@ class ScheduleRepository(
 
     suspend fun getSchedulesForDay(day: LocalDate): Result<List<ScheduleDto>> =
         apiCall("Could not load schedules") { api.getSchedulesForDay(day.toString()) }
+
+    // status: "Planned", "Completed" or "Skipped"
+    suspend fun updateStatus(scheduleId: Long, status: String): Result<ScheduleDto> =
+        apiCall("Could not update the schedule") {
+            api.updateSchedule(scheduleId, UpdateScheduleRequest(status = status))
+        }
 }

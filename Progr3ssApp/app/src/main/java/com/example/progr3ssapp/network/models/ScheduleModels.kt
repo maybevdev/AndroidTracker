@@ -63,4 +63,15 @@ data class CreateRecurringScheduleRequest(
     @SerialName("duration_minutes") val durationMinutes: Int,
     val repeatPattern: String,
     val notes: String? = null
-)
+)
+
+// PATCH /schedule/{id}: only the fields that are set get changed
+// (null fields are left out of the JSON, so the backend keeps their old values)
+@Serializable
+data class UpdateScheduleRequest(
+    val status: String? = null,                                // "Planned", "Completed" or "Skipped"
+    val notes: String? = null,
+    @SerialName("start_time") val startTime: String? = null,
+    @SerialName("end_time") val endTime: String? = null,
+    @SerialName("duration_minutes") val durationMinutes: Int? = null
+)
