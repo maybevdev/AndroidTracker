@@ -6,6 +6,7 @@ import com.example.progr3ssapp.network.models.ScheduleDto
 import com.example.progr3ssapp.network.models.UpdateScheduleRequest
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.PATCH
 import retrofit2.http.POST
@@ -24,6 +25,13 @@ interface ScheduleApi {
     // Schedules of one day, date = "YYYY-MM-DD" (used by Home)
     @GET("schedule/day")
     suspend fun getSchedulesForDay(@Query("date") date: String): Response<List<ScheduleDto>>
+
+    // One schedule with its habit, notes, partners and progress history
+    @GET("schedule/{id}")
+    suspend fun getSchedule(@Path("id") id: Long): Response<ScheduleDto>
+
+    @DELETE("schedule/{id}")
+    suspend fun deleteSchedule(@Path("id") id: Long): Response<Unit>
 
     // Change some fields of one schedule (status, notes, times...)
     @PATCH("schedule/{id}")

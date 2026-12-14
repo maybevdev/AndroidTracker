@@ -22,3 +22,6 @@ object AddHabit
 
 @Serializable
 object CreateSchedule
+
+@Serializable
+data class ScheduleDetails(val scheduleId: Long)   // which schedule to show

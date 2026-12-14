@@ -62,6 +62,17 @@ class ScheduleRepository(
     suspend fun getSchedulesForDay(day: LocalDate): Result<List<ScheduleDto>> =
         apiCall("Could not load schedules") { api.getSchedulesForDay(day.toString()) }
 
+    suspend fun getSchedule(scheduleId: Long): Result<ScheduleDto> =
+        apiCall("Could not load the schedule") { api.getSchedule(scheduleId) }
+
+    suspend fun updateNotes(scheduleId: Long, notes: String): Result<ScheduleDto> =
+        apiCall("Could not save the notes") {
+            api.updateSchedule(scheduleId, UpdateScheduleRequest(notes = notes))
+        }
+
+    suspend fun deleteSchedule(scheduleId: Long): Result<Unit> =
+        apiCallNoBody("Could not delete the schedule") { api.deleteSchedule(scheduleId) }
+
     // status: "Planned", "Completed" or "Skipped"
     suspend fun updateStatus(scheduleId: Long, status: String): Result<ScheduleDto> =
         apiCall("Could not update the schedule") {

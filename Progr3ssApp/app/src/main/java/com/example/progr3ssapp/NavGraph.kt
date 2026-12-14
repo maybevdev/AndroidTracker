@@ -17,6 +17,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.example.progr3ssapp.utils.SessionManager
 
 @Composable
@@ -101,7 +102,10 @@ fun AppNavGraph() {
             navigation<MainGraph>(startDestination = Home) {
                 composable<Home> {
                     HomeScreen(
-                        onCreateSchedule = { navController.navigate(CreateSchedule) }
+                        onCreateSchedule = { navController.navigate(CreateSchedule) },
+                        onOpenSchedule = { scheduleId ->
+                            navController.navigate(ScheduleDetails(scheduleId))
+                        }
                     )
                 }
 
@@ -132,9 +136,18 @@ fun AppNavGraph() {
                         onNewHabit = { navController.navigate(AddHabit) }
                     )
                 }
+
+                composable<ScheduleDetails> { backStackEntry ->
+                    val route: ScheduleDetails = backStackEntry.toRoute()
+                    ScheduleDetailsScreen(
+                        scheduleId = route.scheduleId,
+                        onBack = { navController.popBackStack() },
+                        onDeleted = { navController.popBackStack() }
+                    )
+                }
             }
         }
     }
 }
 
-private data class BottomNavItem(val route: Any, val label: String)
+private data class BottomNavItem(val route: Any, val label: String)

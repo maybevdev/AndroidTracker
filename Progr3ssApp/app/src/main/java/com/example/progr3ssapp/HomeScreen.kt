@@ -60,6 +60,7 @@ private fun partOfDay(time: LocalTime?): PartOfDay = when {
 @Composable
 fun HomeScreen(
     onCreateSchedule: () -> Unit,
+    onOpenSchedule: (Long) -> Unit,
     viewModel: HomeViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -91,7 +92,8 @@ fun HomeScreen(
             else -> {
                 ScheduleList(
                     uiState = uiState,
-                    onToggleCompleted = viewModel::toggleCompleted
+                    onToggleCompleted = viewModel::toggleCompleted,
+                    onOpenSchedule = onOpenSchedule
                 )
             }
         }
@@ -114,7 +116,8 @@ fun HomeScreen(
 @Composable
 private fun ScheduleList(
     uiState: HomeUiState,
-    onToggleCompleted: (ScheduleDto) -> Unit
+    onToggleCompleted: (ScheduleDto) -> Unit,
+    onOpenSchedule: (Long) -> Unit
 ) {
     // The list is already sorted by time, so each section stays in time order
     val sections = uiState.schedules.groupBy { partOfDay(it.localStartTime()) }
@@ -156,7 +159,8 @@ private fun ScheduleList(
                     ScheduleCard(
                         schedule = schedule,
                         isUpdating = schedule.id in uiState.updatingIds,
-                        onToggleCompleted = { onToggleCompleted(schedule) }
+                        onToggleCompleted = { onToggleCompleted(schedule) },
+                        onClick = { onOpenSchedule(schedule.id) }
                     )
                 }
             }
@@ -164,12 +168,14 @@ private fun ScheduleList(
     }
 }
 
-// One schedule: category icon, habit name, time and the status circle
+// One schedule: category icon, habit name, time and the status circle.
+// Tapping the card opens its details; tapping the circle marks it done.
 @Composable
 private fun ScheduleCard(
     schedule: ScheduleDto,
     isUpdating: Boolean,
-    onToggleCompleted: () -> Unit
+    onToggleCompleted: () -> Unit,
+    onClick: () -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
     val completed = schedule.status == STATUS_COMPLETED
@@ -177,6 +183,7 @@ private fun ScheduleCard(
     val partnerOnly = schedule.isParticipantOnly == true
 
     Surface(
+        onClick = onClick,
         shape = RoundedCornerShape(16.dp),
         color = colors.surfaceContainerHigh,
         modifier = Modifier.fillMaxWidth()

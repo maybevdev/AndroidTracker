@@ -14,6 +14,15 @@ suspend fun <T> apiCall(fallback: String, call: suspend () -> Response<T>): Resu
         response.body() ?: error("Empty response from server")
     }
 
+// For calls whose answer has no body we need (e.g. DELETE): success or a readable error
+suspend fun apiCallNoBody(fallback: String, call: suspend () -> Response<*>): Result<Unit> =
+    runCatching {
+        val response = call()
+        if (!response.isSuccessful) {
+            error(readErrorMessage(response, fallback))
+        }
+    }
+
 // Reads {"statusCode": 403, "message": "..."} from the backend,
 // or falls back to a generic message
 fun readErrorMessage(response: Response<*>, fallback: String): String {
@@ -31,4 +40,4 @@ fun readErrorMessage(response: Response<*>, fallback: String): String {
 
     val message = response.message()
     return if (message.isNullOrBlank()) "$fallback (${response.code()})" else message
-}
+}
