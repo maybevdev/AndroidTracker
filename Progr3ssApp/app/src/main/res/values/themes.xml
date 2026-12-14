@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.Progr3ssApp" parent="android:Theme.Material.NoActionBar" />
+    <!-- Light window behind the screens; values-night/themes.xml has the dark one -->
+    <style name="Theme.Progr3ssApp" parent="android:Theme.Material.Light.NoActionBar" />
 
     <style name="Theme.App.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/my_splash_background</item>
         <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
         <item name="postSplashScreenTheme">@style/Theme.Progr3ssApp</item>
     </style>
-</resources>
+</resources>

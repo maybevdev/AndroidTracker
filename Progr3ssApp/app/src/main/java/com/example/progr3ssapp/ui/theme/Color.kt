@@ -2,23 +2,33 @@ package com.example.progr3ssapp.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Progr3SS palette (pink -> lavender -> blue)
-val Pink = Color(0xFFE574BC)
-val PinkLight = Color(0xFFEA84C9)
-val Orchid = Color(0xFFEF94D5)
-val Blush = Color(0xFFF9B4ED)
-val Lilac = Color(0xFFEABAF6)
-val Lavender = Color(0xFFDABFFF)
-val Periwinkle = Color(0xFFC4C7FF)
-val BabyBlue = Color(0xFFADCFFF)
-val SkyBlue = Color(0xFF96D7FF)
-val Aqua = Color(0xFF7FDEFF)
+// ---- Light palette (pinks) ----
+val Plum = Color(0xFFEC91D8)
+val PlumLight = Color(0xFFFFAAEA)
+val BlushPop = Color(0xFFFFBEEF)
+val PetalFrost = Color(0xFFFFD3DA)
+val SoftBlush = Color(0xFFE9D3D0)
 
-// Dark base (not in the palette: pastels need a dark background to stay readable)
-val Night = Color(0xFF1A1726)
-val NightSurface = Color(0xFF241F33)
-val NightSurfaceHigh = Color(0xFF2E2840)
-val NightSurfaceHighest = Color(0xFF383150)
-val TextLight = Color(0xFFECE6F5)
-val TextMuted = Color(0xFFB9B1C9)
-val Outline = Color(0xFF8E87A0)
+// ---- Dark palette (purples and blue) ----
+val Mauve = Color(0xFFDABFFF)
+val SoftPeriwinkle = Color(0xFF907AD6)
+val DustyGrape = Color(0xFF4F518C)
+val SpaceIndigo = Color(0xFF2C2A4A)
+val FrozenLake = Color(0xFF7FDEFF)
+
+// ---- In-between shades (not in the palettes), so text and bars stay readable ----
+// Light theme
+val PetalWhite = Color(0xFFFFF5F8)        // page background: Petal Frost, almost white
+val PetalSoft = Color(0xFFFFEEF3)
+val PetalMid = Color(0xFFFFE3EA)          // bottom bar
+val DeepPeriwinkle = Color(0xFF6F5BB5)    // section titles: a darker Soft Periwinkle
+val MutedIndigo = Color(0xFF5E5A73)       // secondary text
+val LightOutline = Color(0xFF8E86A3)      // text field borders
+
+// Dark theme
+val IndigoLow = Color(0xFF34325A)
+val IndigoMid = Color(0xFF37355E)         // bottom bar
+val IndigoHigh = Color(0xFF3D3B68)        // cards
+val MoonText = Color(0xFFF1ECFF)          // main text: almost white lavender
+val MutedLavender = Color(0xFFC8C2E0)     // secondary text
+val DarkOutline = Color(0xFF8B87B0)       // text field borders

@@ -262,7 +262,7 @@ private fun ScheduleDetailsContent(
         val fraction = schedule.progressFraction()
         LinearProgressIndicator(
             progress = { fraction },
-            color = colors.secondary,
+            color = colors.primary,
             trackColor = colors.surfaceContainerHighest,
             modifier = Modifier
                 .fillMaxWidth()

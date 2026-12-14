@@ -1,6 +1,7 @@
 package com.example.progr3ssapp
 
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -10,6 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.compose.NavHost
@@ -32,8 +34,8 @@ fun AppNavGraph() {
     }
 
     val bottomNavItems = listOf(
-        BottomNavItem(route = Home, label = "Home"),
-        BottomNavItem(route = Profile, label = "Profile")
+        BottomNavItem(route = Home, label = "Home", iconRes = R.drawable.ic_home),
+        BottomNavItem(route = Profile, label = "Profile", iconRes = R.drawable.ic_profile)
     )
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -62,7 +64,13 @@ fun AppNavGraph() {
                                     restoreState = true
                                 }
                             },
-                            icon = { Text(text = item.label) }
+                            icon = {
+                                Icon(
+                                    painter = painterResource(item.iconRes),
+                                    contentDescription = item.label
+                                )
+                            },
+                            label = { Text(text = item.label) }
                         )
                     }
                 }
@@ -168,4 +176,4 @@ fun AppNavGraph() {
     }
 }
 
-private data class BottomNavItem(val route: Any, val label: String)
+private data class BottomNavItem(val route: Any, val label: String, val iconRes: Int)
