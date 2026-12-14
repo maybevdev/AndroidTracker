@@ -2,6 +2,7 @@ package com.example.progr3ssapp
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.progr3ssapp.network.ProgressRepository
 import com.example.progr3ssapp.network.ScheduleRepository
 import com.example.progr3ssapp.network.models.ScheduleDto
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,12 +20,20 @@ data class ScheduleDetailsUiState(
     val isSavingNotes: Boolean = false,
     val isDeleting: Boolean = false,
     val isDeleted: Boolean = false,
-    val message: String? = null          // short feedback, e.g. "Notes saved"
+    val message: String? = null,         // short feedback, e.g. "Notes saved"
+    // "Log progress" dialog
+    val isLogProgressOpen: Boolean = false,
+    val progressMinutes: String = "",
+    val progressNotes: String = "",
+    val progressCompleted: Boolean = false,
+    val isSavingProgress: Boolean = false,
+    val progressError: String? = null
 )
 
 class ScheduleDetailsViewModel : ViewModel() {
 
     private val repository = ScheduleRepository()
+    private val progressRepository = ProgressRepository()
 
     private val _uiState = MutableStateFlow(ScheduleDetailsUiState())
     val uiState: StateFlow<ScheduleDetailsUiState> = _uiState.asStateFlow()
@@ -100,6 +109,87 @@ class ScheduleDetailsViewModel : ViewModel() {
         }
     }
 
+    // --- Log progress: the dialog opened by the "Log progress" button ---
+
+    fun openLogProgress() {
+        val schedule = _uiState.value.schedule ?: return
+        // Suggest the minutes still missing, e.g. 30 planned - 10 logged = 20
+        val remaining = schedule.durationMinutes?.let { planned ->
+            (planned - schedule.loggedMinutes()).coerceAtLeast(0)
+        }
+        _uiState.update {
+            it.copy(
+                isLogProgressOpen = true,
+                progressMinutes = if (remaining != null && remaining > 0) remaining.toString() else "",
+                progressNotes = "",
+                progressCompleted = false,
+                progressError = null
+            )
+        }
+    }
+
+    fun closeLogProgress() {
+        if (_uiState.value.isSavingProgress) return
+        _uiState.update { it.copy(isLogProgressOpen = false) }
+    }
+
+    fun onProgressMinutesChange(value: String) {
+        if (value.length <= 3 && value.all { it.isDigit() }) {
+            _uiState.update { it.copy(progressMinutes = value, progressError = null) }
+        }
+    }
+
+    fun onProgressNotesChange(value: String) {
+        // The backend accepts at most 255 characters
+        _uiState.update { it.copy(progressNotes = value.take(255), progressError = null) }
+    }
+
+    fun onProgressCompletedChange(value: Boolean) {
+        _uiState.update { it.copy(progressCompleted = value, progressError = null) }
+    }
+
+    fun saveProgress() {
+        val state = _uiState.value
+        val schedule = state.schedule ?: return
+        if (state.isSavingProgress) return
+
+        val minutes = state.progressMinutes.toIntOrNull()
+        if ((minutes == null || minutes == 0) && !state.progressCompleted) {
+            _uiState.update {
+                it.copy(progressError = "Enter the minutes you spent, or mark it as completed")
+            }
+            return
+        }
+
+        _uiState.update { it.copy(isSavingProgress = true, progressError = null) }
+        viewModelScope.launch {
+            progressRepository.logProgress(
+                scheduleId = schedule.id,
+                loggedMinutes = minutes,
+                notes = state.progressNotes.trim().ifEmpty { null },
+                completed = state.progressCompleted
+            )
+                .onSuccess {
+                    _uiState.update {
+                        it.copy(
+                            isSavingProgress = false,
+                            isLogProgressOpen = false,
+                            message = "Progress logged"
+                        )
+                    }
+                    load(schedule.id) // refresh the bar, status and recent activity
+                }
+                .onFailure { throwable ->
+                    _uiState.update {
+                        it.copy(
+                            isSavingProgress = false,
+                            progressError = throwable.message ?: "Could not save your progress"
+                        )
+                    }
+                }
+        }
+    }
+
     // --- Delete (after the "Are you sure?" dialog) ---
 
     fun delete() {
@@ -135,7 +225,7 @@ fun ScheduleDto.loggedMinutes(): Int = progress.sumOf { it.loggedTime ?: 0 }
 // How far along the schedule is, from 0.0 to 1.0.
 // A completed schedule counts as full; otherwise logged minutes / planned minutes.
 fun ScheduleDto.progressFraction(): Float {
-    if (status == STATUS_COMPLETED || progress.any { it.isCompleted == true }) return 1f
+    if (status == STATUS_COMPLETED) return 1f
     val planned = durationMinutes ?: return 0f
     if (planned <= 0) return 0f
     return (loggedMinutes().toFloat() / planned).coerceIn(0f, 1f)

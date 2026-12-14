@@ -75,3 +75,13 @@ data class UpdateScheduleRequest(
     @SerialName("end_time") val endTime: String? = null,
     @SerialName("duration_minutes") val durationMinutes: Int? = null
 )
+
+// POST /progress: log progress for one schedule
+@Serializable
+data class CreateProgressRequest(
+    val scheduleId: Long,
+    val date: String,                                          // when, in UTC ("...Z")
+    @SerialName("logged_time") val loggedTime: Int? = null,    // minutes spent
+    val notes: String? = null,                                 // at most 255 characters
+    @SerialName("is_completed") val isCompleted: Boolean = false
+)

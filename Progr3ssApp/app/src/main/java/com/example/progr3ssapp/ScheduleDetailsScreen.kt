@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -27,6 +28,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -38,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -153,10 +156,22 @@ fun ScheduleDetailsScreen(
                     onNotesDraftChange = viewModel::onNotesDraftChange,
                     onCancelEditingNotes = viewModel::cancelEditingNotes,
                     onSaveNotes = viewModel::saveNotes,
+                    onLogProgress = viewModel::openLogProgress,
                     modifier = Modifier.weight(1f)
                 )
             }
         }
+    }
+
+    if (uiState.isLogProgressOpen) {
+        LogProgressDialog(
+            uiState = uiState,
+            onMinutesChange = viewModel::onProgressMinutesChange,
+            onNotesChange = viewModel::onProgressNotesChange,
+            onCompletedChange = viewModel::onProgressCompletedChange,
+            onSave = viewModel::saveProgress,
+            onDismiss = viewModel::closeLogProgress
+        )
     }
 
     if (showDeleteDialog) {
@@ -188,6 +203,7 @@ private fun ScheduleDetailsContent(
     onNotesDraftChange: (String) -> Unit,
     onCancelEditingNotes: () -> Unit,
     onSaveNotes: () -> Unit,
+    onLogProgress: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
@@ -250,6 +266,12 @@ private fun ScheduleDetailsContent(
             style = MaterialTheme.typography.bodySmall,
             color = colors.onSurfaceVariant
         )
+        if (isOwner) {
+            Spacer(Modifier.height(12.dp))
+            Button(onClick = onLogProgress, modifier = Modifier.fillMaxWidth()) {
+                Text("Log progress")
+            }
+        }
         Spacer(Modifier.height(24.dp))
 
         // About the habit: description and goal
@@ -345,6 +367,76 @@ private fun ScheduleDetailsContent(
         }
         Spacer(Modifier.height(32.dp))
     }
+}
+
+// "Log progress" popup: minutes spent, notes, and "Mark as completed"
+@Composable
+private fun LogProgressDialog(
+    uiState: ScheduleDetailsUiState,
+    onMinutesChange: (String) -> Unit,
+    onNotesChange: (String) -> Unit,
+    onCompletedChange: (Boolean) -> Unit,
+    onSave: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val saving = uiState.isSavingProgress
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Log progress") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(
+                    value = uiState.progressMinutes,
+                    onValueChange = onMinutesChange,
+                    label = { Text("Minutes spent") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    enabled = !saving,
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = uiState.progressNotes,
+                    onValueChange = onNotesChange,
+                    label = { Text("Notes (optional)") },
+                    placeholder = { Text("How did it go?") },
+                    enabled = !saving,
+                    minLines = 2,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "Mark as completed",
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Switch(
+                        checked = uiState.progressCompleted,
+                        onCheckedChange = onCompletedChange,
+                        enabled = !saving
+                    )
+                }
+                uiState.progressError?.let {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onSave, enabled = !saving) {
+                if (saving) {
+                    CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                } else {
+                    Text("Save")
+                }
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, enabled = !saving) { Text("Cancel") }
+        }
+    )
 }
 
 @Composable

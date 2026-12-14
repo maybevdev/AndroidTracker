@@ -50,4 +50,5 @@ object RetrofitClient {
     val authApi: AuthApi by lazy { retrofit.create(AuthApi::class.java) }
     val habitApi: HabitApi by lazy { retrofit.create(HabitApi::class.java) }
     val scheduleApi: ScheduleApi by lazy { retrofit.create(ScheduleApi::class.java) }
-}
+    val progressApi: ProgressApi by lazy { retrofit.create(ProgressApi::class.java) }
+}
