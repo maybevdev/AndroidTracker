@@ -112,6 +112,7 @@ fun AppNavGraph() {
                 composable<Profile> {
                     ProfileScreen(
                         onAddHabit = { navController.navigate(AddHabit) },
+                        onEditProfile = { navController.navigate(EditProfile) },
                         onLoggedOut = {
                             navController.navigate(Login) {
                                 // Remove every logged-in screen so Back can't re-enter them
@@ -119,6 +120,13 @@ fun AppNavGraph() {
                                 launchSingleTop = true
                             }
                         }
+                    )
+                }
+
+                composable<EditProfile> {
+                    EditProfileScreen(
+                        onSaved = { navController.popBackStack() },
+                        onCancel = { navController.popBackStack() }
                     )
                 }
 

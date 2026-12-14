@@ -62,6 +62,9 @@ class ScheduleRepository(
     suspend fun getSchedulesForDay(day: LocalDate): Result<List<ScheduleDto>> =
         apiCall("Could not load schedules") { api.getSchedulesForDay(day.toString()) }
 
+    suspend fun getAllSchedules(): Result<List<ScheduleDto>> =
+        apiCall("Could not load your schedules") { api.getAllSchedules() }
+
     suspend fun getSchedule(scheduleId: Long): Result<ScheduleDto> =
         apiCall("Could not load the schedule") { api.getSchedule(scheduleId) }
 

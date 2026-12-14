@@ -23,6 +23,19 @@ class SessionManager private constructor(context: Context) {
         }.apply()
     }
 
+    // After Edit Profile, so the new name shows everywhere
+    fun saveUsername(username: String?) {
+        prefs.edit().putString(KEY_USERNAME, username).apply()
+    }
+
+    // After the tokens are refreshed
+    fun saveTokens(accessToken: String?, refreshToken: String?) {
+        prefs.edit()
+            .putString(KEY_ACCESS_TOKEN, accessToken)
+            .putString(KEY_REFRESH_TOKEN, refreshToken)
+            .apply()
+    }
+
     fun clear() = prefs.edit().clear().apply()
 
     val accessToken: String? get() = prefs.getString(KEY_ACCESS_TOKEN, null)
@@ -49,4 +62,4 @@ class SessionManager private constructor(context: Context) {
                 instance ?: SessionManager(context).also { instance = it }
             }
     }
-}
+}

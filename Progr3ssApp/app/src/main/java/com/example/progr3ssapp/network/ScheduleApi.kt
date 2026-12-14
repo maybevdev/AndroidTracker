@@ -26,6 +26,10 @@ interface ScheduleApi {
     @GET("schedule/day")
     suspend fun getSchedulesForDay(@Query("date") date: String): Response<List<ScheduleDto>>
 
+    // All my schedules (and the ones I'm a partner in), used for the habit progress on Profile
+    @GET("schedule")
+    suspend fun getAllSchedules(): Response<List<ScheduleDto>>
+
     // One schedule with its habit, notes, partners and progress history
     @GET("schedule/{id}")
     suspend fun getSchedule(@Path("id") id: Long): Response<ScheduleDto>
